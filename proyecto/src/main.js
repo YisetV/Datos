@@ -1,22 +1,23 @@
 import { supabase } from "./supabase.js";
-import { mostrarRegistro } from "./register.js";  // ← CORRECTO
+import { mostrarRegistro } from "./register.js";
 import { mostrarLogin } from "./login.js";
 import { mostrarMVP } from "./mvp.js";
 import { mostrarUser } from "./user.js";
 import { mostrarAdmin } from "./admin.js";
-// Funciones de navegación disponibles para ser llamadas
+
+// Funciones de navegación
 const routes = {
-  'register': mostrarRegistro(),
-  'login': mostrarLogin,
-  'actividades': mostrarMVP,
-  'usuarios': mostrarUser,
-  'admin': mostrarAdmin
+  register: mostrarRegistro,
+  login: mostrarLogin,
+  actividades: mostrarMVP,
+  usuarios: mostrarUser,
+  admin: mostrarAdmin
 };
 
 async function CerrarSesion() {
   await supabase.auth.signOut();
   await cargarMenu();
-  mostrarRegistro(); // ← CORREGIDO
+  mostrarRegistro();
 }
 
 export async function cargarMenu() {
@@ -28,7 +29,7 @@ export async function cargarMenu() {
   if (!user) {
     menu.innerHTML = `
       <div>
-        <button data-action="registro">Registrarse</button>
+        <button data-action="register">Registrarse</button>
         <button data-action="login">Iniciar sesión</button>
       </div>
     `;
@@ -43,16 +44,16 @@ export async function cargarMenu() {
     `;
   }
 
-  menu.querySelectorAll('button').forEach(button => {
-    const action = button.getAttribute('data-action');
+  menu.querySelectorAll("button").forEach((button) => {
+    const action = button.getAttribute("data-action");
 
-    if (action === 'logout') {
-      button.addEventListener('click', CerrarSesion);
+    if (action === "logout") {
+      button.addEventListener("click", CerrarSesion);
     } else if (routes[action]) {
-      button.addEventListener('click', routes[action]);
+      button.addEventListener("click", () => routes[action]());
     }
   });
 }
 
+// 🌀 Llamamos la función apenas cargue la página
 document.addEventListener("DOMContentLoaded", cargarMenu);
- mostrarLogin(); 
